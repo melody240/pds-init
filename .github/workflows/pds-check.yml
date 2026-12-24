@@ -1,0 +1,73 @@
+name: PDS Principles Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  verify:
+    name: Build, Test & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+
+      - name: Run pds-init doctor
+        run: node dist/cli.js doctor --min-score 75
+
+      - name: Check PR diff against principles
+        id: pds
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          REPORT="${RUNNER_TEMP}/pds-init-report.md"
+          if [[ -n "${BASE_REF}" ]]; then
+            ARGS=(check --base "origin/${BASE_REF}" --format markdown)
+          else
+            ARGS=(check --format markdown)
+          fi
+          set +e
+          node dist/cli.js "${ARGS[@]}" > "${REPORT}"
+          CODE=$?
+          set -e
+          cat "${REPORT}" >> "${GITHUB_STEP_SUMMARY}"
+          cat "${REPORT}"
+          echo "code=${CODE}" >> "${GITHUB_OUTPUT}"
+          echo "report=${REPORT}" >> "${GITHUB_OUTPUT}"
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          REPORT: ${{ steps.pds.outputs.report }}
+        run: |
+          EXISTING_ID="$(gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" \
+            --jq '.[] | select(.body | contains("<!-- pds-init-report -->")) | .id' | head -n 1 || true)"
+          if [[ -n "${EXISTING_ID}" ]]; then
+            gh api --method PATCH "repos/${REPO}/issues/comments/${EXISTING_ID}" \
+              -F body="@${REPORT}" > /dev/null
+          else
+            gh pr comment "${PR_NUMBER}" --repo "${REPO}" --body-file "${REPORT}"
+          fi
+
+      - name: Enforce PDS check result
+        run: exit "${{ steps.pds.outputs.code }}"

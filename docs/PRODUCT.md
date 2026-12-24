@@ -6,6 +6,8 @@ required_files:
   - 'package.json'
   - 'README.md'
   - 'README.zh-CN.md'
+  - 'CHANGELOG.md'
+  - 'CONTRIBUTING.md'
   - 'LICENSE'
   - 'action.yml'
   - 'skills/pds-principles/SKILL.md'

@@ -4,14 +4,14 @@
   "description": "Bootstrap and enforce PRODUCT.md, DESIGN.md, and SECURITY.md principles for humans and AI coding agents.",
   "type": "module",
   "license": "MIT",
-  "author": "pds-init contributors",
-  "homepage": "https://github.com/your-org/pds-init#readme",
+  "author": "melody240",
+  "homepage": "https://github.com/melody240/pds-init#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/your-org/pds-init.git"
+    "url": "git+https://github.com/melody240/pds-init.git"
   },
   "bugs": {
-    "url": "https://github.com/your-org/pds-init/issues"
+    "url": "https://github.com/melody240/pds-init/issues"
   },
   "keywords": [
     "ai-coding",
@@ -47,6 +47,7 @@
     ".github/workflows/pds-check.yml",
     "README.md",
     "README.zh-CN.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {

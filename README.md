@@ -200,7 +200,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: your-org/pds-init@v0.1.0
+      - uses: melody240/pds-init@v0.1.0
         with:
           fail-on: high
           comment-pr: 'true'

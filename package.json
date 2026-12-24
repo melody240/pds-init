@@ -1,0 +1,65 @@
+{
+  "name": "pds-init",
+  "version": "0.1.0",
+  "description": "Bootstrap and enforce PRODUCT.md, DESIGN.md, and SECURITY.md principles for humans and AI coding agents.",
+  "type": "module",
+  "license": "MIT",
+  "author": "pds-init contributors",
+  "homepage": "https://github.com/your-org/pds-init#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-org/pds-init.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/pds-init/issues"
+  },
+  "keywords": [
+    "ai-coding",
+    "claude-code",
+    "codex",
+    "cursor",
+    "agents",
+    "product-principles",
+    "design-principles",
+    "security",
+    "threat-model",
+    "code-review",
+    "github-action",
+    "cli",
+    "dx"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "pds-init": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "action.yml",
+    "skills",
+    ".github/workflows/pds-check.yml",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"import('node:fs').then(fs => fs.chmodSync('dist/cli.js', 0o755))\"",
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run clean && npm run typecheck && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}
